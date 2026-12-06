@@ -1,7 +1,0 @@
-problem,reference,other,pairs,wins,ties,losses,median_diff,p_value,significant
-Rastrigin_10D,ga_uniform,ga_fixed,30,22,0,8,-0.95527633382369,0.0005054883658885956,True
-Rastrigin_10D,ga_uniform,random_search,30,30,0,0,-63.864129490129685,1.862645149230957e-09,True
-Rosenbrock_10D,ga_uniform,ga_fixed,30,19,0,11,-1.837235620078716,0.23665234446525574,False
-Rosenbrock_10D,ga_uniform,random_search,30,30,0,0,-8986.330083662866,1.862645149230957e-09,True
-berlin52,ga_uniform,ga_fixed,30,17,0,13,-66.5,0.711203751107048,False
-berlin52,ga_uniform,random_search,30,30,0,0,-14587.5,1.862645149230957e-09,True
