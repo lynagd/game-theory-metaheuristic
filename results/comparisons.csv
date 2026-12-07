@@ -1,0 +1,13 @@
+problem,reference,other,pairs,wins,ties,losses,median_diff,p_value,significant
+Rastrigin_10D,ga_hybrid,ga_classic,30,2,0,28,1.9845518171381968,1.30385160446167e-08,True
+Rastrigin_10D,ga_hybrid,ga_exploit,30,30,0,0,-14.747062149459339,1.862645149230957e-09,True
+Rastrigin_10D,ga_hybrid,ga_explore,30,3,0,27,1.5847061458806593,1.30385160446167e-07,True
+Rastrigin_10D,ga_hybrid,random_search,30,30,0,0,-62.02236253340131,1.862645149230957e-09,True
+Rosenbrock_10D,ga_hybrid,ga_classic,30,10,0,20,1.6354878836790312,0.583757072687149,False
+Rosenbrock_10D,ga_hybrid,ga_exploit,30,22,0,8,-5.648470177681532,0.008705463260412216,False
+Rosenbrock_10D,ga_hybrid,ga_explore,30,20,0,10,-2.0284966315074007,0.07672121562063694,False
+Rosenbrock_10D,ga_hybrid,random_search,30,30,0,0,-8982.53448480918,1.862645149230957e-09,True
+berlin52,ga_hybrid,ga_classic,30,30,0,0,-3019.5,1.862645149230957e-09,True
+berlin52,ga_hybrid,ga_exploit,30,8,0,22,324.5,0.0020201820880174637,True
+berlin52,ga_hybrid,ga_explore,30,30,0,0,-9464.0,1.862645149230957e-09,True
+berlin52,ga_hybrid,random_search,30,30,0,0,-13363.5,1.862645149230957e-09,True

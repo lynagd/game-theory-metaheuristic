@@ -43,12 +43,12 @@ def build_table(problems, bests, times, histories, budget):
     return table
 
 def print_table(table):
-    header = f"{'problem':<14}{'method':<16}{'best':>12}{'mean':>12}{'std':>12}{'success':>9}{'reached':>9}{'evals':>10}{'time(s)':>9}"
+    header = f"{'problem':<16}{'method':<16}{'best':>12}{'mean':>12}{'median':>12}{'std':>12}{'success':>9}{'reached':>9}{'evals':>10}{'time(s)':>9}"
     print(header)
     print("-" * len(header))
     for r in table:
-        print(f"{r['problem']:<14}{r['method']:<16}{r['best']:>12.4g}{r['mean']:>12.4g}"
-              f"{r['std']:>12.4g}{r['success_rate']:>9.2f}"
+        print(f"{r['problem']:<16}{r['method']:<16}{r['best']:>12.4g}{r['mean']:>12.4g}"
+              f"{r['median']:>12.4g}{r['std']:>12.4g}{r['success_rate']:>9.2f}"
               f"{str(r['n_reached']) + '/' + str(r['runs']):>9}"
               f"{r['mean_evals_to_target']:>10.0f}{r['mean_time']:>9.2f}")
 
@@ -84,12 +84,12 @@ def build_comparisons(problems, bests, reference, alpha=0.05):
 
 def print_comparisons(rows, corrected):
     print(f"\nWilcoxon tests (Bonferroni threshold: {corrected:.4f})")
-    header = f"{'problem':<14}{'reference':<14}{'vs':<16}{'W/T/L':>10}{'median diff':>14}{'p-value':>12}{'signif.':>9}"
+    header = f"{'problem':<16}{'reference':<14}{'vs':<16}{'W/T/L':>10}{'median diff':>14}{'p-value':>12}{'signif.':>9}"
     print(header)
     print("-" * len(header))
     for r in rows:
         wtl = f"{r['wins']}/{r['ties']}/{r['losses']}"
-        print(f"{r['problem']:<14}{r['reference']:<14}{r['other']:<16}{wtl:>10}"
+        print(f"{r['problem']:<16}{r['reference']:<14}{r['other']:<16}{wtl:>10}"
               f"{r['median_diff']:>14.4g}{r['p_value']:>12.3g}{str(r['significant']):>9}")
 
 
@@ -102,7 +102,7 @@ def save_comparisons(rows, out_dir="results"):
         writer.writerows(rows)
 
 
-REFERENCE = "ga_uniform"
+REFERENCE = "ga_hybrid"
 
 if __name__ == "__main__":
     bests, times, histories = load_results()

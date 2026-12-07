@@ -20,7 +20,7 @@ Convention : la fitness est à MAXIMISER. Un problème de minimisation fournit
 fitness(x) = -f(x).
 
 Interface attendue d'un problème (typage "canard", rien à hériter) :
-    problem.encoding   : "binary" ou "real"
+    problem.encoding   : "binary", "real" ou "permutation"
     problem.n_genes    : nombre de gènes
     problem.lower / problem.upper : bornes (réels uniquement, float ou tableau)
     problem.fitness(x) : float, à maximiser
@@ -60,12 +60,32 @@ def crossover(p1: np.ndarray, p2: np.ndarray, kind: str,
     raise ValueError("type de croisement inconnu : {}".format(kind))
 
 
+def order_crossover(p1: np.ndarray, p2: np.ndarray,
+                    rng: np.random.Generator) -> np.ndarray:
+    """OX : un bloc de p1 est conservé, le reste suit l'ordre de p2.
+
+    Produit toujours une permutation valide (aucune ville en double).
+    """
+    n = p1.size
+    if n < 2:
+        return p1.copy()
+    a, b = sorted(rng.choice(n, size=2, replace=False))
+    child = np.full(n, -1, dtype=p1.dtype)
+    child[a:b + 1] = p1[a:b + 1]
+    used = set(p1[a:b + 1].tolist())
+    fill = [c for c in np.roll(p2, -(b + 1)).tolist() if c not in used]
+    positions = list(range(b + 1, n)) + list(range(0, a))
+    child[positions] = fill
+    return child
+
+
 def mutate(x: np.ndarray, strategy: Strategy, problem,
            rng: np.random.Generator) -> np.ndarray:
     """Mutation par gène avec probabilité strategy.mutation_rate.
 
-    Binaire : inversion du bit.
-    Réel    : bruit gaussien d'écart-type mutation_scale * (upper - lower),
+    Binaire     : inversion du bit.
+    Permutation : échange du gène avec une position aléatoire (reste une permutation).
+    Réel        : bruit gaussien d'écart-type mutation_scale * (upper - lower),
               puis ramené dans les bornes.
     """
     hit = rng.random(x.size) < strategy.mutation_rate
@@ -73,6 +93,12 @@ def mutate(x: np.ndarray, strategy: Strategy, problem,
         return x
     if problem.encoding == "binary":
         return np.where(hit, 1 - x, x)
+    if problem.encoding == "permutation":
+        y = x.copy()
+        for i in np.flatnonzero(hit):          # echange avec une position aléatoire
+            j = int(rng.integers(x.size))
+            y[i], y[j] = y[j], y[i]
+        return y
     span = np.asarray(problem.upper, dtype=float) - np.asarray(problem.lower, dtype=float)
     noise = rng.normal(0.0, 1.0, size=x.size) * strategy.mutation_scale * span
     y = np.where(hit, x + noise, x)
@@ -123,8 +149,8 @@ class GeneticAlgorithm:
             raise ValueError("tournament_size doit être >= 1")
         if n_generations < 1:
             raise ValueError("n_generations doit être >= 1")
-        if problem.encoding not in ("binary", "real"):
-            raise ValueError("encoding doit valoir 'binary' ou 'real'")
+        if problem.encoding not in ("binary", "real", "permutation"):
+            raise ValueError("encoding doit valoir 'binary', 'real' ou 'permutation'")
 
         self.problem = problem
         self.pop_size = int(pop_size)
@@ -166,6 +192,8 @@ class GeneticAlgorithm:
         n = self.problem.n_genes
         if self.problem.encoding == "binary":
             return self.rng.integers(0, 2, size=(self.pop_size, n))
+        if self.problem.encoding == "permutation":
+            return np.array([self.rng.permutation(n) for _ in range(self.pop_size)])
         return self.rng.uniform(self.problem.lower, self.problem.upper,
                                 size=(self.pop_size, n))
 
@@ -221,7 +249,10 @@ class GeneticAlgorithm:
             children = np.empty((n_children, self.problem.n_genes), dtype=pop.dtype)
             for i in range(n_children):
                 s = self.strategies[int(idx[i])]
-                child = crossover(pop[p1[i]], pop[p2[i]], s.crossover, self.rng)
+                if self.problem.encoding == "permutation":
+                    child = order_crossover(pop[p1[i]], pop[p2[i]], self.rng)
+                else:
+                    child = crossover(pop[p1[i]], pop[p2[i]], s.crossover, self.rng)
                 children[i] = mutate(child, s, self.problem, self.rng)
 
             # (3) évaluation

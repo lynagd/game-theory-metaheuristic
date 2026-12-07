@@ -1,10 +1,12 @@
 import numpy as np
 from scipy.stats import wilcoxon
 
+
 def success_threshold(problem):
-    if problem.type == "permutation":
-        return problem.optimum * 1.05
-    return problem.optimum + 1e-3
+    """Seuil de succès : défini une fois pour toutes dans chaque problème (problem.success_target)."""
+    if problem.success_target is None:
+        raise ValueError(f"{problem.name} : pas de success_target (optimum inconnu ?)")
+    return problem.success_target
 
 
 def summarize(bests, problem):
